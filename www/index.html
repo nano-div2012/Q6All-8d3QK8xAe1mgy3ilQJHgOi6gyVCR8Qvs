@@ -1,11 +1,739 @@
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
-    <meta http-equiv="Refresh" content="0; url='https://example.com/'" />
-    <script>window.location.replace("https://example.com/");</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APK BUILD ARD V2</title>
+<style>
+:root{
+--bg:#020b06;--card:#092416;--card2:#103b25;
+--neon:#24ff80;--green:#08a94e;--line:#17663a;
+--text:#b8ffd0;--muted:#65a980
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial}
+button,input,textarea,select{font:inherit}
+button{
+background:linear-gradient(135deg,#087d40,#13c966);
+color:#003017;border:1px solid var(--neon);
+border-radius:12px;padding:12px;font-weight:bold;
+cursor:pointer;margin:4px 0
+}
+button:active{transform:scale(.97)}
+input,textarea,select{
+width:100%;padding:12px;margin:7px 0;
+background:#04170c;color:var(--neon);
+border:1px solid var(--line);border-radius:10px
+}
+input::placeholder,textarea::placeholder{color:#568a68}
+label{display:block;margin:9px 0}
+label input{width:auto}
+.card{
+background:linear-gradient(145deg,#103b25,#06170d);
+border:1px solid var(--line);border-radius:20px;
+padding:17px;margin:12px 0;
+box-shadow:0 8px 22px #0008
+}
+.hidden{display:none!important}
+.center{text-align:center}
+.green,h2,h3{color:var(--neon)}
+.small{font-size:12px;color:var(--muted)}
+#splash,#login{
+min-height:100vh;display:flex;align-items:center;
+justify-content:center;padding:20px
+}
+.box{width:100%;max-width:380px}
+.finger{width:95px;height:115px;cursor:pointer}
+.finger path{fill:none;stroke:var(--neon);stroke-width:2;stroke-linecap:round}
+.track{height:7px;background:#173c26;border-radius:20px}
+#bar{height:7px;width:0;background:var(--neon);border-radius:20px}
+#app{display:none}
+header{
+position:sticky;top:0;background:#06190e;padding:15px;
+display:flex;justify-content:space-between;align-items:center;
+z-index:5;border-bottom:1px solid var(--line)
+}
+header b{color:var(--neon)}
+#menu{
+display:none;position:fixed;right:10px;top:65px;
+background:#092416;padding:12px;border:1px solid var(--line);
+border-radius:15px;z-index:20;width:190px
+}
+#menu button{width:100%}
+main{padding:14px 14px 100px}
+.page{display:none}
+.page.active{display:block}
+.hero{
+padding:25px;background:linear-gradient(130deg,#087a3d,#102b1c);
+border-radius:23px;border:1px solid var(--neon)
+}
+.hero h1{font-size:34px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{
+padding:15px;background:#092416;border:1px solid var(--line);
+border-radius:17px;cursor:pointer
+}
+nav{
+position:fixed;bottom:0;left:0;right:0;display:flex;
+overflow-x:auto;background:#04150b;
+border-top:1px solid var(--line);z-index:10
+}
+nav button{
+min-width:75px;flex:1;background:transparent;border:0;
+color:var(--text);font-size:10px;margin:0;
+border-radius:0;padding:12px 3px
+}
+nav button.active{color:var(--neon);border-top:2px solid var(--neon)}
+.toolbtn{width:100%;text-align:left;margin:3px 0}
+iframe{width:100%;height:300px;border:1px solid var(--line);border-radius:12px}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+</style>
 </head>
-<body style="margin:0;padding:0;background-color:#ffffff;display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;">
-    Redirecting...
+<body>
+
+<!-- SPLASH SCREEN -->
+<section id="splash">
+<div class="card box center">
+<h2>APK BUILD ARD V2</h2>
+<svg class="finger" onclick="scan()" viewBox="0 0 100 120">
+<path d="M50 8C25 8 10 27 10 51M50 17C30 17 18 32 18 52M50 26C35 26 26 38 26 54M50 35C40 35 34 44 34 56M50 44C45 44 42 50 42 57"/>
+<path d="M50 8C75 8 90 27 90 51M50 17C70 17 82 32 82 52M50 26C65 26 74 38 74 54M50 35C60 35 66 44 66 56M50 44C55 44 58 50 58 57"/>
+<path d="M10 58C10 90 25 108 40 112M90 58C90 90 75 108 60 112M26 65C26 88 36 100 50 105C64 100 74 88 74 65M36 66C36 84 42 94 50 97C58 94 64 84 64 66M46 66C46 78 48 84 50 86C52 84 54 78 54 66"/>
+</svg>
+<h3 id="percent">0%</h3>
+<div class="track"><div id="bar"></div></div>
+<p class="small">Sentuh sidik jari untuk mulai</p>
+</div>
+</section>
+
+<!-- LOGIN -->
+<section id="login" class="hidden">
+<div class="card box center">
+<h2>APK BUILD ARD V2</h2>
+<h3>WELCOME BACK</h3>
+<input id="username" placeholder="Masukkan Username">
+<button style="width:100%" onclick="masuk()">MASUK</button>
+</div>
+</section>
+
+<div id="app">
+<header>
+<b>APK BUILD ARD V2</b>
+<button onclick="toggleMenu()">☰</button>
+</header>
+
+<div id="menu">
+<button onclick="openPage('settings')">Pengaturan</button>
+<button onclick="openPage('api')">API Manager</button>
+<button onclick="openPage('theme')">Tema aplikasi</button>
+<button onclick="openPage('info')">Informasi aplikasi</button>
+<button onclick="logout()">Keluar akun</button>
+</div>
+
+<main>
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="page active">
+<div class="hero">
+<small class="green">AMZ × RAPZ × DINZZ PRESENT</small>
+<h1>BUILD YOUR APK<br><span class="green">LIKE A PRO.</span></h1>
+<p>Workspace untuk membuat HTML, mengelola project, memakai AI, dan menyiapkan APK.</p>
+<button onclick="openPage('web2apk')">＋ MULAI BUILD</button>
+<button onclick="openPage('tools')">BUKA TOOLS</button>
+</div>
+
+<div class="grid">
+<div class="tile"><h2>36</h2>MINI TOOLS</div>
+<div class="tile"><h2>V2</h2>EDITION</div>
+</div>
+
+<h3>⚡ QUICK ACCESS</h3>
+<div class="grid">
+<div class="tile" onclick="openPage('ai')">🤖<h3>AI BUILDER</h3></div>
+<div class="tile" onclick="openPage('editor')">📝<h3>HTML EDITOR</h3></div>
+<div class="tile" onclick="openPage('projects')">📁<h3>PROJECT</h3></div>
+<div class="tile" onclick="openPage('web2apk')">📦<h3>WEB2APK</h3></div>
+</div>
+
+<!-- LAYANAN GABUNGAN -->
+<div class="card">
+<h2>💚 LAYANAN & SUPPORT</h2>
+<p class="small">Pilih layanan yang ingin kamu gunakan.</p>
+<h3>🤖 BOT WA FREE</h3>
+<button onclick="go('https://jadibot.anabot.my.id')">ANA WEB</button>
+<button onclick="go('https://maulanabot.id/')">MAULANA WEB</button>
+<hr>
+<h3>🛡️ BOT JAGA GRUP</h3>
+<p>Admin: 085719927517</p>
+<button onclick="wa('6285719927517','Halo admin, saya ingin informasi BOT JAGA GRUP.')">HUBUNGI ADMIN</button>
+<hr>
+<h3>📲 APK FREE VIA WA</h3>
+<p>Admin: 085280877006</p>
+<button onclick="wa('6285280877006','BANG MAU APK V1 ITU DONG YG FREE ITU')">MINTA APK FREE</button>
+</div>
+
+<div class="card">
+<h3>🌤 CUACA</h3>
+<input id="city" placeholder="Masukkan nama kota">
+<button onclick="getWeather()">CARI CUACA</button>
+<p id="weatherResult"></p>
+</div>
+
+<div class="card">
+<h3>🕌 JADWAL SALAT</h3>
+<input id="prayerCity" placeholder="Nama kota">
+<input id="country" value="Indonesia" placeholder="Negara">
+<button onclick="getPrayer()">CARI JADWAL</button>
+<p id="prayerResult"></p>
+</div>
+
+<div class="card">
+<h3>INFORMASI PERANGKAT</h3>
+<p id="clock"></p>
+<p id="battery">Baterai: tidak tersedia</p>
+<p id="storage">Penyimpanan: tidak tersedia</p>
+</div>
+</section>
+
+<!-- AI DEVELOPER -->
+<section id="ai" class="page">
+<div class="card">
+<h2>🤖 AI DEVELOPER</h2>
+<select id="provider" onchange="providerChange()">
+<option>Gemini</option>
+<option>ChatGPT</option>
+<option>Grok</option>
+<option>DeepSeek</option>
+<option>OpenRouter</option>
+<option>Mistral</option>
+</select>
+<p id="model" class="green">Model: gemini-3.5-flash-lite</p>
+<input id="apikey" type="password" placeholder="API Key">
+<button onclick="saveKey()">SIMPAN API KEY</button>
+<button onclick="tutorial()">TUTORIAL API KEY</button>
+<textarea id="idea" rows="4" placeholder="Tuliskan ide aplikasi kamu"></textarea>
+<button onclick="generate()">GENERATE HTML</button>
+<textarea id="generated" rows="10" placeholder="Hasil kode HTML"></textarea>
+<button onclick="copyGenerated()">SALIN KODE</button>
+<button onclick="downloadGenerated()">DOWNLOAD HTML</button>
+</div>
+</section>
+
+<!-- HTML EDITOR -->
+<section id="editor" class="page">
+<div class="card">
+<h2>📝 HTML EDITOR</h2>
+<textarea id="code" rows="12" placeholder="Tulis kode HTML"></textarea>
+<button onclick="preview()">PREVIEW</button>
+<button onclick="saveCode()">SIMPAN</button>
+<button onclick="downloadCode()">DOWNLOAD HTML</button>
+<iframe id="previewFrame"></iframe>
+</div>
+</section>
+
+<!-- PROJECT MANAGER -->
+<section id="projects" class="page">
+<div class="card">
+<h2>📁 PROJECT MANAGER</h2>
+<input id="projectName" placeholder="Nama project">
+<button onclick="createProject()">BUAT PROJECT</button>
+<div id="projectList"></div>
+</div>
+</section>
+
+<!-- WEB2APK -->
+<section id="web2apk" class="page">
+<div class="card">
+<h2>📦 WEB2APK BUILDER</h2>
+<input id="appname" placeholder="Nama aplikasi">
+<input id="packageName" placeholder="Package name: com.app.nama">
+<input id="version" placeholder="Versi aplikasi" value="1.0">
+<input id="versionCode" type="number" value="1" placeholder="Version code">
+<label>Ikon aplikasi</label>
+<input id="iconFile" type="file" accept="image/*">
+<label>Upload HTML</label>
+<input id="htmlFile" type="file" accept=".html,.htm">
+<label>Warna tema</label>
+<input id="appColor" type="color" value="#24ff80">
+<input id="splashText" placeholder="Teks splash screen">
+
+<h3>IZIN APLIKASI</h3>
+<label><input type="checkbox" id="internet" checked> Internet</label>
+<label><input type="checkbox" id="camera"> Kamera</label>
+<label><input type="checkbox" id="storage"> Penyimpanan</label>
+<label><input type="checkbox" id="vibrate"> Getar</label>
+<label><input type="checkbox" id="location"> Lokasi</label>
+<label><input type="checkbox" id="microphone"> Mikrofon</label>
+<label><input type="checkbox" id="notification"> Notifikasi</label>
+
+<h3>PENGATURAN BUILD</h3>
+<select id="orientation">
+<option value="Portrait">Portrait</option>
+<option value="Landscape">Landscape</option>
+<option value="Auto">Otomatis</option>
+</select>
+<select id="screen">
+<option value="Fullscreen">Fullscreen</option>
+<option value="Normal">Normal</option>
+</select>
+
+<button onclick="exportConfig()">EXPORT KONFIGURASI JSON</button>
+<button onclick="downloadHTML()">DOWNLOAD HTML</button>
+<p class="small">Kompilasi APK memerlukan layanan Web2APK.</p>
+</div>
+
+<div class="card">
+<h3>WEB2APK ALTERNATIF</h3>
+<button onclick="go('https://web2apk-cid-nyr-dev.vercel.app/web2apk-site/')">WEB2APK 1</button>
+<button onclick="go('https://rfweb2apk.rf.gd/')">WEB2APK 2</button>
+</div>
+</section>
+
+<!-- 36 TOOLS -->
+<section id="tools" class="page">
+<div class="card">
+<h2>🧰 36 MINI TOOLS</h2>
+<input id="toolSearch" placeholder="Cari tools..." oninput="renderTools()">
+<div id="toolList"></div>
+</div>
+<div class="card">
+<h3 id="toolTitle">Pilih Tools</h3>
+<textarea id="toolInput" rows="4" placeholder="Masukkan data"></textarea>
+<input id="toolExtra" placeholder="Input tambahan jika diperlukan">
+<button onclick="runTool()">JALANKAN TOOLS</button>
+<textarea id="toolOutput" rows="5" placeholder="Hasil"></textarea>
+</div>
+</section>
+
+<!-- DEVELOPER -->
+<section id="developer" class="page">
+<div class="card">
+<h2>👑 DEVELOPER</h2>
+<h3>📢 ALL INFO UPDATE</h3>
+<p>Ikuti saluran untuk mendapatkan informasi dan update.</p>
+<button onclick="go('https://whatsapp.com/channel/0029Vb9ZwoBAO7RGl5lHbt2G')">BUKA SALURAN</button>
+</div>
+<div class="card">
+<h2>💚 DONET / DONASI</h2>
+<p>Dukungan seikhlasnya untuk pengembangan APK BUILD ARD V2.</p>
+<button onclick="wa('6285280877006','BG AKU MAU DONET SEIKLASNYA NIH KIRIM QR')">DONASI VIA WHATSAPP</button>
+</div>
+<div class="card">
+<h3>AMZ × RAPZ × DINZZ</h3>
+<p>DEVELOPER APK BUILD ARD V2</p>
+</div>
+</section>
+
+<!-- PENGATURAN -->
+<section id="settings" class="page">
+<div class="card">
+<h2>PENGATURAN</h2>
+<button onclick="openPage('api')">API MANAGER</button>
+<button onclick="openPage('theme')">TEMA APLIKASI</button>
+<button onclick="openPage('info')">INFORMASI</button>
+</div>
+</section>
+
+<section id="api" class="page">
+<div class="card">
+<h2>API MANAGER</h2>
+<select id="apiProvider" onchange="loadManagerKey()">
+<option>Gemini</option><option>ChatGPT</option>
+<option>Grok</option><option>DeepSeek</option>
+<option>OpenRouter</option><option>Mistral</option>
+</select>
+<input id="managerKey" type="password" placeholder="API Key">
+<button onclick="saveManagerKey()">SIMPAN API</button>
+</div>
+</section>
+
+<section id="theme" class="page">
+<div class="card">
+<h2>TEMA APLIKASI</h2>
+<input type="color" value="#24ff80" onchange="changeTheme(this.value)">
+</div>
+</section>
+
+<section id="info" class="page">
+<div class="card">
+<h2>INFORMASI APLIKASI</h2>
+<p>APK BUILD ARD V2</p>
+<p>Versi 2.0</p>
+<p>Developer AMZ × RAPZ × DINZZ</p>
+</div>
+</section>
+</main>
+
+<!-- NAVIGASI 7 TOMBOL -->
+<nav>
+<button class="active" onclick="openPage('dashboard',this)">🏠<br>DASHBOARD</button>
+<button onclick="openPage('ai',this)">🤖<br>AI</button>
+<button onclick="openPage('editor',this)">📝<br>EDITOR</button>
+<button onclick="openPage('projects',this)">📁<br>PROJECT</button>
+<button onclick="openPage('web2apk',this)">📦<br>BUILD</button>
+<button onclick="openPage('tools',this)">🧰<br>TOOLS</button>
+<button onclick="openPage('developer',this)">👑<br>DEV</button>
+</nav>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+
+/* LOGIN */
+let scanned=false;
+function scan(){
+if(scanned)return;
+scanned=true;
+let n=0;
+let timer=setInterval(()=>{
+n++;
+$('percent').textContent=n+'%';
+$('bar').style.width=n+'%';
+if(n>=100){
+clearInterval(timer);
+$('splash').classList.add('hidden');
+$('login').classList.remove('hidden');
+$('username').value=localStorage.user||'';
+}},25);
+}
+function masuk(){
+let u=$('username').value.trim();
+if(!u)return alert('Masukkan username!');
+localStorage.user=u;
+$('login').classList.add('hidden');
+$('app').style.display='block';
+}
+function logout(){
+localStorage.removeItem('user');
+location.reload();
+}
+if(localStorage.user){
+$('splash').classList.add('hidden');
+$('login').classList.add('hidden');
+$('app').style.display='block';
+}
+
+/* NAVIGATION */
+function toggleMenu(){
+let m=$('menu');
+m.style.display=m.style.display==='block'?'none':'block';
+}
+function openPage(id,btn){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+$(id).classList.add('active');
+$('menu').style.display='none';
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+if(btn)btn.classList.add('active');
+window.scrollTo(0,0);
+}
+
+/* LINKS */
+function go(url){window.open(url,'_blank')}
+function wa(number,message){
+go('https://wa.me/'+number+'?text='+encodeURIComponent(message));
+}
+
+/* EDITOR */
+function preview(){
+$('previewFrame').srcdoc=$('code').value;
+}
+function saveCode(){
+localStorage.htmlCode=$('code').value;
+alert('Kode berhasil disimpan');
+}
+function downloadText(name,text,type){
+let a=document.createElement('a');
+let url=URL.createObjectURL(new Blob([text],{type}));
+a.href=url;a.download=name;a.click();
+URL.revokeObjectURL(url);
+}
+function downloadCode(){
+downloadText('index.html',$('code').value,'text/html');
+}
+function downloadGenerated(){
+downloadText('hasil-ai.html',$('generated').value,'text/html');
+}
+function copyGenerated(){
+navigator.clipboard.writeText($('generated').value)
+.then(()=>alert('Kode disalin'))
+.catch(()=>alert('Gagal menyalin'));
+}
+$('code').value=localStorage.htmlCode||'';
+
+/* PROJECT */
+let projects=JSON.parse(localStorage.projects||'[]');
+function showProjects(){
+$('projectList').innerHTML='';
+projects.forEach((p,i)=>{
+let d=document.createElement('div');
+d.className='card';
+let title=document.createElement('b');
+title.textContent=p.name;
+let open=document.createElement('button');
+open.textContent='BUKA';
+open.onclick=()=>{
+$('code').value=p.code||'';
+openPage('editor');
+};
+let del=document.createElement('button');
+del.textContent='HAPUS';
+del.onclick=()=>{
+projects.splice(i,1);
+saveProjects();
+};
+d.append(title,open,del);
+$('projectList').appendChild(d);
+});
+}
+function saveProjects(){
+localStorage.projects=JSON.stringify(projects);
+showProjects();
+}
+function createProject(){
+let n=$('projectName').value.trim();
+if(!n)return alert('Masukkan nama project');
+projects.push({name:n,code:$('code').value});
+saveProjects();
+$('projectName').value='';
+}
+showProjects();
+
+/* WEB2APK CONFIG */
+function exportConfig(){
+let data={
+name:$('appname').value,
+package:$('packageName').value,
+version:$('version').value,
+versionCode:$('versionCode').value,
+splash:$('splashText').value,
+color:$('appColor').value,
+orientation:$('orientation').value,
+screen:$('screen').value,
+permissions:['internet','camera','storage','vibrate','location','microphone','notification']
+.filter(id=>$(id).checked)
+};
+downloadText('apk-config.json',JSON.stringify(data,null,2),'application/json');
+}
+function downloadHTML(){
+let f=$('htmlFile').files[0];
+if(!f)return alert('Pilih file HTML dahulu');
+let a=document.createElement('a');
+a.href=URL.createObjectURL(f);
+a.download=f.name;
+a.click();
+}
+
+/* AI PROVIDERS */
+const models={
+Gemini:'gemini-3.5-flash-lite',
+ChatGPT:'OpenAI API',
+Grok:'xAI API',
+DeepSeek:'DeepSeek API',
+OpenRouter:'OpenRouter API',
+Mistral:'Mistral API'
+};
+const links={
+Gemini:'https://aistudio.google.com/apikey',
+ChatGPT:'https://platform.openai.com/api-keys',
+Grok:'https://console.x.ai/',
+DeepSeek:'https://platform.deepseek.com/api_keys',
+OpenRouter:'https://openrouter.ai/keys',
+Mistral:'https://console.mistral.ai/api-keys/'
+};
+function providerChange(){
+let p=$('provider').value;
+$('model').textContent='Model: '+models[p];
+$('apikey').value=localStorage['key_'+p]||'';
+}
+function saveKey(){
+localStorage['key_'+$('provider').value]=$('apikey').value;
+alert('API Key tersimpan di perangkat');
+}
+function tutorial(){go(links[$('provider').value])}
+function loadManagerKey(){
+$('managerKey').value=localStorage['key_'+$('apiProvider').value]||'';
+}
+function saveManagerKey(){
+localStorage['key_'+$('apiProvider').value]=$('managerKey').value;
+alert('API tersimpan');
+}
+
+/* GEMINI GENERATOR */
+async function generate(){
+let key=localStorage['key_'+$('provider').value];
+let p=$('provider').value;
+let idea=$('idea').value.trim();
+if(!idea)return alert('Masukkan ide aplikasi');
+if(!key)return alert('Masukkan API Key dahulu');
+if(p!=='Gemini')return alert('Generate otomatis saat ini tersedia untuk Gemini.');
+$('generated').value='Sedang membuat kode...';
+try{
+let response=await fetch(
+'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key='+encodeURIComponent(key),
+{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({
+contents:[{parts:[{text:'Buat satu file HTML lengkap, responsif Android, dari ide berikut: '+idea}]}]
+})
+});
+let data=await response.json();
+if(!response.ok)throw Error(data.error?.message||'API gagal');
+$('generated').value=data.candidates[0].content.parts.map(x=>x.text).join('');
+}catch(e){
+$('generated').value='ERROR: '+e.message;
+}
+}
+
+/* 36 TOOLS */
+const tools=[
+'Kalkulator','Catatan','To Do List','QR Generator',
+'Barcode Generator','Password Generator','JSON Formatter',
+'HTML Formatter','CSS Formatter','JavaScript Formatter',
+'Color Picker','Unit Converter','Stopwatch','Timer',
+'Word Counter','Text Editor','Uppercase','Lowercase',
+'Base64 Encode','Base64 Decode','URL Encode','URL Decode',
+'UUID Generator','Random Number','Random Color',
+'Age Calculator','BMI Calculator','Percentage Calculator',
+'Binary Converter','Hex Converter','Text Reverser',
+'Duplicate Text','Character Counter','Line Counter',
+'Date Calculator','Digital Clock'
+];
+let selected=-1;
+function renderTools(){
+let q=$('toolSearch').value.toLowerCase();
+$('toolList').innerHTML='';
+tools.forEach((name,i)=>{
+if(!name.toLowerCase().includes(q))return;
+let b=document.createElement('button');
+b.className='toolbtn';
+b.textContent=(i+1)+'. '+name;
+b.onclick=()=>selectTool(i);
+$('toolList').appendChild(b);
+});
+}
+function selectTool(i){
+selected=i;
+$('toolTitle').textContent=tools[i];
+$('toolInput').value='';
+$('toolExtra').value='';
+$('toolOutput').value='';
+$('toolInput').placeholder='Masukkan data untuk '+tools[i];
+}
+function runTool(){
+if(selected<0)return alert('Pilih tools dahulu');
+let v=$('toolInput').value;
+let extra=$('toolExtra').value;
+let x=Number(v),out='';
+try{
+switch(selected){
+case 0:out=Function('"use strict";return ('+v+')')();break;
+case 1:localStorage.note=v;out='Catatan tersimpan';break;
+case 2:out='Tugas: '+v;break;
+case 3:out='Teks QR: '+v+'\nUntuk membuat gambar QR, gunakan layanan QR generator.';break;
+case 4:out='Teks barcode: '+v;break;
+case 5:out=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'[b%62]).join('');break;
+case 6:out=JSON.stringify(JSON.parse(v),null,2);break;
+case 7:case 8:case 9:out=v.replace(/></g,'>\n<').replace(/;/g,';\n');break;
+case 10:out='Kode warna: '+v;break;
+case 11:out='Kilometer: '+x+'\nMeter: '+(x*1000)+'\nCentimeter: '+(x*100000);break;
+case 12:out='Gunakan stopwatch pada jam perangkat.';break;
+case 13:
+if(x<1||x>3600)throw Error('Masukkan waktu 1 sampai 3600 detik');
+out='Timer berjalan '+x+' detik';
+setTimeout(()=>alert('Timer selesai!'),x*1000);
+break;
+case 14:out=v.trim()?v.trim().split(/\s+/).length+' kata':'0 kata';break;
+case 15:out=v;break;
+case 16:out=v.toUpperCase();break;
+case 17:out=v.toLowerCase();break;
+case 18:out=btoa(unescape(encodeURIComponent(v)));break;
+case 19:out=decodeURIComponent(escape(atob(v)));break;
+case 20:out=encodeURIComponent(v);break;
+case 21:out=decodeURIComponent(v);break;
+case 22:out=crypto.randomUUID();break;
+case 23:out=Math.floor(Math.random()*Math.max(1,x))+1;break;
+case 24:out='#'+Math.floor(Math.random()*16777215).toString(16).padStart(6,'0');break;
+case 25:{
+let d=new Date(v);
+if(isNaN(d))throw Error('Masukkan tanggal lahir yang valid');
+out=Math.floor((Date.now()-d.getTime())/31557600000)+' tahun';
+break;
+}
+case 26:{
+let weight=Number(v),height=Number(extra);
+if(weight<=0||height<=0)throw Error('Isi berat kg dan tinggi meter');
+out='BMI: '+(weight/(height*height)).toFixed(2);
+break;
+}
+case 27:out=(x*Number(extra||1)/100);break;
+case 28:out=(x>>>0).toString(2);break;
+case 29:out=x.toString(16).toUpperCase();break;
+case 30:out=v.split('').reverse().join('');break;
+case 31:out=v+v;break;
+case 32:out=v.length+' karakter';break;
+case 33:out=v?v.split('\n').length+' baris':'0 baris';break;
+case 34:{
+let a=new Date(v),b=new Date(extra);
+if(isNaN(a)||isNaN(b))throw Error('Isi dua tanggal yang valid');
+out=Math.round(Math.abs(b-a)/86400000)+' hari';
+break;
+}
+case 35:out=new Date().toLocaleString('id-ID');break;
+}
+}catch(e){out='Input tidak valid: '+e.message}
+$('toolOutput').value=out;
+}
+renderTools();
+
+/* THEME */
+function changeTheme(color){
+document.documentElement.style.setProperty('--neon',color);
+}
+
+/* CLOCK, BATTERY, STORAGE */
+setInterval(()=>$('clock').textContent=new Date().toLocaleString('id-ID'),1000);
+if(navigator.getBattery){
+navigator.getBattery().then(b=>{
+function update(){$('battery').textContent='Baterai: '+Math.round(b.level*100)+'%'}
+update();b.addEventListener('levelchange',update);
+});
+}
+if(navigator.storage&&navigator.storage.estimate){
+navigator.storage.estimate().then(s=>{
+$('storage').textContent='Penyimpanan tersedia: '+Math.round((s.quota||0)/1048576)+' MB';
+});
+}
+
+/* WEATHER */
+async function getWeather(){
+let city=$('city').value.trim();
+if(!city)return alert('Masukkan nama kota');
+$('weatherResult').textContent='Mencari cuaca...';
+try{
+let g=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(city)+'&count=1&language=id&format=json').then(r=>r.json());
+if(!g.results?.length)throw Error('Kota tidak ditemukan');
+let p=g.results[0];
+let w=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+p.latitude+'&longitude='+p.longitude+'&current=temperature_2m,relative_humidity_2m,wind_speed_10m').then(r=>r.json());
+$('weatherResult').textContent=p.name+' | '+w.current.temperature_2m+'°C | Kelembapan '+w.current.relative_humidity_2m+'% | Angin '+w.current.wind_speed_10m+' km/j';
+}catch(e){$('weatherResult').textContent=e.message}
+}
+
+/* PRAYER */
+async function getPrayer(){
+let city=$('prayerCity').value.trim();
+let country=$('country').value.trim();
+if(!city||!country)return alert('Isi kota dan negara');
+$('prayerResult').textContent='Memuat jadwal...';
+try{
+let d=await fetch('https://api.aladhan.com/v1/timingsByCity?city='+encodeURIComponent(city)+'&country='+encodeURIComponent(country)+'&method=11').then(r=>r.json());
+let t=d.data.timings;
+$('prayerResult').textContent=
+'Subuh '+t.Fajr+' | Zuhur '+t.Dhuhr+
+' | Asar '+t.Asr+' | Magrib '+t.Maghrib+
+' | Isya '+t.Isha;
+}catch(e){$('prayerResult').textContent='Jadwal tidak tersedia'}
+}
+</script>
 </body>
 </html>
